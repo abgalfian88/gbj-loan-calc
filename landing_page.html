@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional Malaysia housing loan calculator with Credit Risk Rating assessment and PDF report generation">
+    <meta name="keywords" content="Malaysia, housing loan, mortgage calculator, CRR, credit risk rating, loan calculator, BNM, DSR">
+    <title>Malaysia Home Loan Calculator - Professional CRR Assessment Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+
+        .features {
+            text-align: left;
+            margin: 40px 0;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .features h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: start;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .feature-item span {
+            font-size: 20px;
+        }
+
+        .feature-item p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px 50px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 20px 10px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .secondary-button {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            box-shadow: 0 10px 30px rgba(17, 153, 142, 0.3);
+        }
+
+        .secondary-button:hover {
+            box-shadow: 0 15px 40px rgba(17, 153, 142, 0.4);
+        }
+
+        .versions {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .versions h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .version-link {
+            display: block;
+            background: #f8f9fa;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #667eea;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .version-link:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateX(10px);
+        }
+
+        .badge {
+            display: inline-block;
+            background: #ff9800;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .info-box h4 {
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #1565c0;
+        }
+
+        .info-box li {
+            margin: 8px 0;
+        }
+
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #999;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 28px;
+            }
+
+            .subtitle {
+                font-size: 16px;
+            }
+
+            .cta-button {
+                display: block;
+                margin: 10px 0;
+            }
+
+            .container {
+                padding: 40px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏠 Malaysia Home Loan Calculator</h1>
+        <p class="subtitle">Professional Credit Risk Rating Assessment & PDF Report Generator</p>
+
+        <a href="loan_report_generator.html" class="cta-button">
+            🚀 Launch Full Calculator with PDF Report
+        </a>
+
+        <div class="features">
+            <h3>✨ Key Features</h3>
+            
+            <div class="feature-item">
+                <span>💰</span>
+                <p><strong>Comprehensive Loan Calculator</strong> - Monthly payment calculation with Malaysian banking formulas, tenure comparison, and total cost breakdown</p>
+            </div>
+
+            <div class="feature-item">
+                <span>📊</span>
+                <p><strong>Complete CRR Assessment</strong> - Official 3-section scoring system (1,230 points) based on Bank Negara Malaysia guidelines</p>
+            </div>
+
+            <div class="feature-item">
+                <span>📄</span>
+                <p><strong>Professional PDF Reports</strong> - Automatic generation of detailed assessment reports with approval recommendations</p>
+            </div>
+
+            <div class="feature-item">
+                <span>🔒</span>
+                <p><strong>100% Private & Secure</strong> - All calculations done in your browser. No data sent to any server</p>
+            </div>
+
+            <div class="feature-item">
+                <span>📱</span>
+                <p><strong>Works Everywhere</strong> - Desktop, tablet, and mobile responsive. Works offline after initial load</p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h4>🎯 Perfect For:</h4>
+            <ul>
+                <li>Bank loan officers conducting pre-assessments</li>
+                <li>Financial advisors planning with clients</li>
+                <li>Mortgage brokers preparing applications</li>
+                <li>Property agents qualifying buyers</li>
+                <li>Home buyers checking affordability</li>
+            </ul>
+        </div>
+
+        <div class="versions">
+            <h3>📦 Available Versions</h3>
+            
+            <a href="loan_report_generator.html" class="version-link">
+                🌟 Full Calculator with PDF Report Generator <span class="badge">RECOMMENDED</span>
+            </a>
+            
+            <a href="complete_loan_calculator_with_crr.html" class="version-link">
+                📊 Complete CRR Assessment Calculator
+            </a>
+            
+            <a href="malaysia_loan_calculator.html" class="version-link">
+                💰 Basic Loan Calculator
+            </a>
+        </div>
+
+        <div class="info-box" style="background: #fff3e0; border-color: #ff9800;">
+            <h4 style="color: #e65100;">⚠️ Important Disclaimer</h4>
+            <p style="color: #e65100;">This calculator provides estimates based on standard formulas. Actual loan approval depends on individual bank criteria and assessment. Results should not be considered as guaranteed approval. Always consult with qualified financial advisors and banks for personalized advice.</p>
+        </div>
+
+        <footer>
+            <p>Based on Bank Negara Malaysia (BNM) guidelines and official CRR scoresheet</p>
+            <p>Last Updated: February 2026</p>
+        </footer>
+    </div>
+</body>
+</html>

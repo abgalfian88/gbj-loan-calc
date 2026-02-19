@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malaysia Home Loan Calculator with PDF Report Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1400px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            background: #e8e8e8;
+        }
+
+        .tab.active {
+            color: #667eea;
+            background: white;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .input-section, .result-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input[type="number"], input[type="text"], input[type="email"], select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        input[type="number"]:focus, input[type="text"]:focus, input[type="email"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+        }
+
+        .input-info {
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .pdf-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .pdf-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(17, 153, 142, 0.4);
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 25px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .result-detail {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .result-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+        }
+
+        .result-detail-row:not(:last-child) {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #1565c0;
+            line-height: 1.6;
+        }
+
+        .score-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .score-card h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rating-summary {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            padding: 30px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .rating-summary.AA { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .rating-summary.A { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .rating-summary.BB { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .rating-summary.B { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .rating-summary.CC { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .rating-summary.C { background: linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%); }
+        .rating-summary.D { background: linear-gradient(135deg, #fc6076 0%, #ff9a44 100%); }
+        .rating-summary.E { background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%); }
+
+        .total-score {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .rating-text {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .comparison-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .comparison-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 20px 0 15px 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .weight-badge {
+            background: #ff9800;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .result-value {
+                font-size: 28px;
+            }
+
+            .total-score {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏠 Malaysia Home Loan Affordability Report Generator</h1>
+            <p>Complete assessment with professional PDF report export</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('applicant')">👤 Applicant Info</div>
+            <div class="tab" onclick="switchTab('loan')">💰 Loan Calculator</div>
+            <div class="tab" onclick="switchTab('crr')">📊 CRR Assessment</div>
+        </div>
+
+        <!-- Tab 0: Applicant Information -->
+        <div class="tab-content active" id="applicant-tab">
+            <div class="content">
+                <div class="input-section">
+                    <h3 style="color: #333; margin-bottom: 10px;">📋 Personal Information</h3>
+                    
+                    <div class="form-group">
+                        <label for="applicantName">Full Name *</label>
+                        <input type="text" id="applicantName" placeholder="e.g., Ahmad bin Abdullah">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="applicantIC">IC Number / Passport *</label>
+                        <input type="text" id="applicantIC" placeholder="e.g., 900101-01-1234">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="applicantEmail">Email Address</label>
+                        <input type="email" id="applicantEmail" placeholder="e.g., ahmad@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="applicantPhone">Phone Number</label>
+                        <input type="text" id="applicantPhone" placeholder="e.g., +60123456789">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="maritalStatus">Marital Status</label>
+                        <select id="maritalStatus">
+                            <option value="Single">Single</option>
+                            <option value="Married">Married</option>
+                            <option value="Divorced">Divorced</option>
+                            <option value="Widowed">Widowed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dependents">Number of Dependents</label>
+                        <input type="number" id="dependents" value="0" min="0" max="20">
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <h3 style="color: #333; margin-bottom: 10px;">🏢 Employment Details</h3>
+
+                    <div class="form-group">
+                        <label for="employer">Employer Name</label>
+                        <input type="text" id="employer" placeholder="e.g., ABC Sdn Bhd">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="occupation">Occupation / Position</label>
+                        <input type="text" id="occupation" placeholder="e.g., Senior Manager">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employmentSector">Employment Sector</label>
+                        <select id="employmentSector">
+                            <option value="Government">Government / Public Sector</option>
+                            <option value="Private">Private Sector - MNC</option>
+                            <option value="SME">Private Sector - SME</option>
+                            <option value="Self-Employed">Self-Employed</option>
+                            <option value="Professional">Professional (Doctor/Lawyer/etc)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="propertyAddress">Property Address (if identified)</label>
+                        <input type="text" id="propertyAddress" placeholder="e.g., 123, Jalan Bukit, KL">
+                    </div>
+
+                    <div class="info-box" style="margin-top: 20px;">
+                        <strong>📝 Report Generation:</strong><br>
+                        Complete all tabs to generate a comprehensive PDF report including:
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Applicant profile summary</li>
+                            <li>Loan calculation breakdown</li>
+                            <li>Complete CRR assessment with grades</li>
+                            <li>Loan recommendation and approval probability</li>
+                            <li>Personalized improvement strategies</li>
+                        </ul>
+                    </div>
+
+                    <button class="calculate-btn" onclick="switchTab('loan')" style="margin-top: 20px;">
+                        Next: Calculate Loan →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 1: Loan Calculator -->
+        <div class="tab-content" id="loan-tab">
+            <div class="content">
+                <div class="input-section">
+                    <h3 style="color: #333; margin-bottom: 10px;">🏠 Property & Loan Details</h3>
+                    
+                    <div class="form-group">
+                        <label for="housePrice">Property Price (RM)</label>
+                        <input type="number" id="housePrice" value="400000" min="0" step="1000">
+                        <span class="input-info">Total property purchase price</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="downPayment">Down Payment (%)</label>
+                        <input type="number" id="downPayment" value="10" min="0" max="100" step="1">
+                        <span class="input-info">Typically 10% for first-time buyers</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interestRate">Annual Interest Rate (%)</label>
+                        <input type="number" id="interestRate" value="4.5" min="0" max="20" step="0.01">
+                        <span class="input-info">Current market rates: 3.55% - 4.50%</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loanTenure">Loan Tenure (Years)</label>
+                        <input type="number" id="loanTenure" value="30" min="1" max="40" step="1">
+                        <span class="input-info">Typical range: 5 to 35 years</span>
+                    </div>
+
+                    <button class="calculate-btn" onclick="calculateLoan()">Calculate Monthly Payment</button>
+
+                    <div class="info-box">
+                        <strong>Formula Used:</strong><br>
+                        Monthly Payment = P × [r × (1 + r)ⁿ] / [(1 + r)ⁿ - 1]<br>
+                        Where P = Principal, r = Monthly Rate, n = Total Months
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <h3>💵 Calculation Results</h3>
+                    
+                    <div class="result-box">
+                        <div class="result-label">Monthly Payment</div>
+                        <div class="result-value" id="monthlyPayment">RM 0</div>
+                        <div class="result-detail">
+                            <div class="result-detail-row">
+                                <span>Loan Amount:</span>
+                                <span id="loanAmount">RM 0</span>
+                            </div>
+                            <div class="result-detail-row">
+                                <span>Total Payment:</span>
+                                <span id="totalPayment">RM 0</span>
+                            </div>
+                            <div class="result-detail-row">
+                                <span>Total Interest:</span>
+                                <span id="totalInterest">RM 0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-box" style="background: #fff3e0; border-color: #ff9800; color: #e65100;">
+                        <strong>💡 Quick Estimate:</strong><br>
+                        <span id="quickEstimate">House Price ÷ 200 = Monthly Payment</span>
+                    </div>
+
+                    <div class="info-box" style="background: #f3e5f5; border-color: #9c27b0; color: #6a1b9a;">
+                        <strong>📊 DSR Guidance:</strong><br>
+                        <span id="dsrInfo">Calculate to see recommended income</span>
+                    </div>
+
+                    <button class="calculate-btn" onclick="switchTab('crr')" style="margin-top: 15px;">
+                        Next: Complete CRR Assessment →
+                    </button>
+                </div>
+
+                <div class="full-width">
+                    <h3 style="color: #333; margin-bottom: 10px;">📊 Tenure Comparison</h3>
+                    <table class="comparison-table" id="comparisonTable">
+                        <thead>
+                            <tr>
+                                <th>Tenure</th>
+                                <th>Monthly Payment</th>
+                                <th>Total Payment</th>
+                                <th>Total Interest</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Complete Credit Risk Rating -->
+        <div class="tab-content" id="crr-tab">
+            <div style="max-width: 1200px; margin: 0 auto;">
+                
+                <!-- Section 1: Repayment Capacity -->
+                <div class="section-header">
+                    Section 1: Repayment Capacity / Financial (R)
+                    <span class="weight-badge">Weight: 570 pts (46%)</span>
+                </div>
+
+                <div class="score-card">
+                    <h4>1.1 BNM Debt Service Ratio (DSR) <span class="weight-badge">Weight: 50</span></h4>
+                    <div class="form-group">
+                        <label>Monthly Net Income (after EPF, SOCSO, tax) (RM)</label>
+                        <input type="number" id="netIncome" value="6000" min="0" step="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Existing Monthly Commitments (RM)</label>
+                        <input type="number" id="existingCommitments" value="1500" min="0" step="100">
+                        <span class="input-info">Car loan, PTPTN, credit cards, personal loans</span>
+                    </div>
+                    <div class="form-group">
+                        <label>New Housing Loan Monthly Payment (RM)</label>
+                        <input type="number" id="newLoanPayment" value="1824" min="0" step="10" readonly>
+                        <span class="input-info">Auto-filled from Loan Calculator</span>
+                    </div>
+                    <div style="margin-top: 10px; padding: 15px; background: #f0f0f0; border-radius: 8px;">
+                        <strong>Calculated DSR:</strong> <span id="dsrDisplay" style="color: #667eea; font-size: 20px; font-weight: bold;">0%</span>
+                    </div>
+                </div>
+
+                <div class="score-card">
+                    <h4>1.2 Annual Substantiated Gross Income <span class="weight-badge">Weight: 15</span></h4>
+                    <div class="form-group">
+                        <select id="annualIncome">
+                            <option value="8">RM200K and above (8 points)</option>
+                            <option value="7">RM170K to RM200K (7 points)</option>
+                            <option value="6">RM140K to RM170K (6 points)</option>
+                            <option value="5">RM110K to RM140K (5 points)</option>
+                            <option value="4">RM85K to RM110K (4 points)</option>
+                            <option value="3">RM60K to RM85K (3 points)</option>
+                            <option value="2">RM35K to RM60K (2 points)</option>
+                            <option value="1">Below RM35K (1 point)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="score-card">
+                    <h4>1.3 Type of Income <span class="weight-badge">Weight: 10</span></h4>
+                    <div class="form-group">
+                        <select id="incomeType">
+                            <option value="3">Fixed / Business income (substantiated) (3 points)</option>
+                            <option value="2">Variable income / Commission (2 points)</option>
+                            <option value="1">Other income (rental, pension, annuities) (1 point)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="score-card">
+                    <h4>1.4 Nature of Job <span class="weight-badge">Weight: 5</span></h4>
+                    <div class="form-group">
+                        <select id="jobNature">
+                            <option value="4">Professional / Senior Management / Gov. Agency (4 points)</option>
+                            <option value="3">Managerial / Self-employed (substantiated) (3 points)</option>
+                            <option value="2">Supervisory / Executive / Technician (2 points)</option>
+                            <option value="1">Clerical / General Worker (1 point)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="score-card">
+                    <h4>1.5 Years of Employment <span class="weight-badge">Weight: 5</span></h4>
+                    <div class="form-group">
+                        <select id="employmentYears">
+                            <option value="6">10 years and above (6 points)</option>
+                            <option value="5">8 to 10 years (5 points)</option>
+                            <option value="4">5 to 8 years (4 points)</option>
+                            <option value="3">3 to 5 years (3 points)</option>
+                            <option value="2">1 to 3 years (2 points)</option>
+                            <option value="1">Less than 1 year (1 point)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="score-card">
+                    <h4>1.6 Financial Resources Ratio <span class="weight-badge">Weight: 10</span></h4>
+                    <div class="form-group">
+                        <label>Total Deposits & Investments (RM)</label>
+                        <input type="number" id="financialResources" value="50000" min="0" step="1000">
+                        <span class="input-info">FD, investments, savings</span>
+                    </div>
+                    <div style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 8px; font-size: 13px;">
+                        <strong>FR Ratio:</strong> <span id="frRatio">0%</span>
+                    </div>
+                </div>
+
+                <!-- Section 2: Behavior -->
+                <div class="section-header">
+                    Section 2: Behavior / Track Record (B)
+                    <span class="weight-badge">Weight: 420 pts (34%)</span>
+                </div>
+
+                <div class="score-card">
+                    <h4>2.1 Years of Good Conduct - Own Accounts <span class="weight-badge">Weight: 30</span></h4>
+                    <div class="form-group">
+                        <select id="conductYears">
+                            <option value="6">5 years and above (6 points)</option>
+                            <option value="5">4 to 5 years (5 points)</option>
+                            <option value="4">3 to 4 years (4 points)</option>
+                            <option value="3">2 to 3 years (3 points)</option>
+                            <option value="2">1 to 2 years (2 points)</option>
+                            <option value="1">Less than 1 year (1 point)</option>
+                            <option value="0">No borrowing / Less Satisfactory (0 points)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="score-card">
+                    <h4>2.2 Years of Good Conduct - Related Accounts <span class="weight-badge">Weight: 20</span></h4>
+                    <div class="form-group">
+                        <select id="relatedConduct">
+                            <option value="6">5 years and above (6 points)</option>
+                            <option value="5">4 to 5 years (5 points)</option>
+                            <option value="4">3 to 4 years (4 points)</option>
+                            <option value="3">2 to 3 years (3 points)</option>
+                            <option value="2">1 to 2 years (2 points)</option>
+                            <option value="1">Less than 1 year (1 point)</option>
+                            <option value="0">Less Satisfactory (0 points)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="score-card">
+                    <h4>2.3 Credit Card Utilization Rate <span class="weight-badge">Weight: 5</span></h4>
+                    <div class="form-group">
+                        <label>Credit Card Outstanding Balance (RM)</label>
+                        <input type="number" id="ccBalance" value="1000" min="0" step="100">
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Gross Income (RM)</label>
+                        <input type="number" id="grossIncome" value="7000" min="0" step="100">
+                    </div>
+                    <div style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 8px;">
+                        <strong>CC Utilization:</strong> <span id="ccUtilization">0%</span>
+                    </div>
+                </div>
+
+                <div class="score-card">
+                    <h4>2.4 Total Outstanding Personal Loan <span class="weight-badge">Weight: 5</span></h4>
+                    <div class="form-group">
+                        <select id="personalLoan">
+                            <option value="8">Below RM10K (8 points)</option>
+                            <option value="7">RM10K to RM25K (7 points)</option>
+                            <option value="6">RM25K to RM40K (6 points)</option>
+                            <option value="5">RM40K to RM55K (5 points)</option>
+                            <option value="4">RM55K to RM70K (4 points)</option>
+                            <option value="3">RM70K to RM85K (3 points)</option>
+                            <option value="2">RM85K to RM100K (2 points)</option>
+                            <option value="1">RM100K and above (1 point)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="score-card">
+                    <h4>2.5 Age <span class="weight-badge">Weight: 10</span></h4>
+                    <div class="form-group">
+                        <select id="age">
+                            <option value="4">Above 55 to 65 years (4 points)</option>
+                            <option value="3">Above 40 to 55 years (3 points)</option>
+                            <option value="2">Above 30 to 40 years (2 points)</option>
+                            <option value="1">18 to 30 / Above 65 years (1 point)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section 3: Security -->
+                <div class="section-header">
+                    Section 3: Security / Collateral (S)
+                    <span class="weight-badge">Weight: 240 pts (20%)</span>
+                </div>
+
+                <div class="score-card">
+                    <h4>3.2 Type of Security <span class="weight-badge">Weight: 20</span></h4>
+                    <div class="form-group">
+                        <select id="securityType">
+                            <option value="6">Landed residential / Shophouse / Commercial (6 points)</option>
+                            <option value="5">Condominium / Apartment / Flat (5 points)</option>
+                            <option value="4">SOHO / SOVO / SOFO / Retail/Office Lot (4 points)</option>
+                            <option value="3">Vacant Residential/Industrial/Commercial Land (3 points)</option>
+                            <option value="2">Cultivated Agricultural Land (2 points)</option>
+                            <option value="1">Uncultivated Agricultural Land (1 point)</option>
+                            <option value="0">Guarantee / Clean / FD (0 points)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="score-card">
+                    <h4>3.3 Margin of Advance <span class="weight-badge">Weight: 20</span></h4>
+                    <div class="form-group">
+                        <label>Loan-to-Value Ratio (%) - From Calculator</label>
+                        <input type="number" id="ltvRatio" value="90" min="0" max="100" step="1" readonly>
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateCRR()" style="width: 100%; margin-top: 20px;">
+                    🔍 Calculate Complete CRR Score
+                </button>
+
+                <!-- Results -->
+                <div id="ratingSummary" class="rating-summary AA" style="margin-top: 30px;">
+                    <div class="result-label">Overall CRR Score</div>
+                    <div class="total-score" id="totalScorePercent">0%</div>
+                    <div class="rating-text" id="crrGrade">Grade: Calculating...</div>
+                    <div style="font-size: 14px; opacity: 0.9; margin-top: 10px;" id="gradeDescription">
+                        Complete assessment to get CRR grade
+                    </div>
+                </div>
+
+                <!-- PDF Generation Button -->
+                <button class="pdf-btn" onclick="generatePDFReport()">
+                    📄 Generate & Download PDF Report
+                </button>
+
+                <div class="info-box" style="margin-top: 20px;">
+                    <strong>📋 PDF Report Includes:</strong><br>
+                    ✓ Complete applicant profile<br>
+                    ✓ Loan calculation breakdown with tenure comparison<br>
+                    ✓ Detailed CRR assessment (all 3 sections)<br>
+                    ✓ Individual section grades and scores<br>
+                    ✓ Loan approval recommendation<br>
+                    ✓ Personalized improvement strategies<br>
+                    ✓ Professional formatting with official scoresheet references
+                </div>
+
+                <!-- Score Breakdown (Hidden until calculated) -->
+                <div class="score-card" id="scoreBreakdown" style="display: none; margin-top: 20px;">
+                    <h4>📊 Detailed Score Breakdown</h4>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                        <strong>Section 1: Repayment Capacity (R)</strong>
+                        <div class="result-detail-row"><span>Subtotal:</span><strong id="subtotal1">0 / 570</strong></div>
+                        <div class="result-detail-row"><span>Score:</span><strong id="section1Percent">0%</strong></div>
+                        <div class="result-detail-row"><span>Grade:</span><strong id="grade1">-</strong></div>
+                    </div>
+
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                        <strong>Section 2: Behavior (B)</strong>
+                        <div class="result-detail-row"><span>Subtotal:</span><strong id="subtotal2">0 / 420</strong></div>
+                        <div class="result-detail-row"><span>Score:</span><strong id="section2Percent">0%</strong></div>
+                        <div class="result-detail-row"><span>Grade:</span><strong id="grade2">-</strong></div>
+                    </div>
+
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                        <strong>Section 3: Security (S)</strong>
+                        <div class="result-detail-row"><span>Subtotal:</span><strong id="subtotal3">0 / 240</strong></div>
+                        <div class="result-detail-row"><span>Score:</span><strong id="section3Percent">0%</strong></div>
+                        <div class="result-detail-row"><span>Grade:</span><strong id="grade3">-</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global data storage
+        let assessmentData = {};
+
+        // Utility Functions
+        function formatCurrency(amount) {
+            return 'RM ' + amount.toLocaleString('en-MY', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function calculateMonthlyPayment(principal, annualRate, years) {
+            const monthlyRate = annualRate / 12 / 100;
+            const numberOfPayments = years * 12;
+            
+            if (monthlyRate === 0) {
+                return principal / numberOfPayments;
+            }
+            
+            const monthlyPayment = principal * 
+                (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) / 
+                (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+            
+            return monthlyPayment;
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            if (tabName === 'applicant') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                document.getElementById('applicant-tab').classList.add('active');
+            } else if (tabName === 'loan') {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('loan-tab').classList.add('active');
+                calculateLoan();
+            } else {
+                document.querySelectorAll('.tab')[2].classList.add('active');
+                document.getElementById('crr-tab').classList.add('active');
+                const monthlyPaymentText = document.getElementById('monthlyPayment').textContent;
+                const monthlyPaymentValue = parseFloat(monthlyPaymentText.replace(/[^\d.]/g, ''));
+                if (!isNaN(monthlyPaymentValue)) {
+                    document.getElementById('newLoanPayment').value = Math.round(monthlyPaymentValue);
+                }
+                const downPaymentPercent = parseFloat(document.getElementById('downPayment').value);
+                document.getElementById('ltvRatio').value = 100 - downPaymentPercent;
+                calculateCRR();
+            }
+        }
+
+        // Loan Calculator
+        function calculateLoan() {
+            const housePrice = parseFloat(document.getElementById('housePrice').value);
+            const downPaymentPercent = parseFloat(document.getElementById('downPayment').value);
+            const annualRate = parseFloat(document.getElementById('interestRate').value);
+            const years = parseInt(document.getElementById('loanTenure').value);
+
+            const downPaymentAmount = housePrice * (downPaymentPercent / 100);
+            const loanAmount = housePrice - downPaymentAmount;
+
+            const monthlyPayment = calculateMonthlyPayment(loanAmount, annualRate, years);
+            const totalPayment = monthlyPayment * years * 12;
+            const totalInterest = totalPayment - loanAmount;
+
+            document.getElementById('monthlyPayment').textContent = formatCurrency(monthlyPayment);
+            document.getElementById('loanAmount').textContent = formatCurrency(loanAmount);
+            document.getElementById('totalPayment').textContent = formatCurrency(totalPayment);
+            document.getElementById('totalInterest').textContent = formatCurrency(totalInterest);
+
+            document.getElementById('newLoanPayment').value = Math.round(monthlyPayment);
+            document.getElementById('ltvRatio').value = 100 - downPaymentPercent;
+
+            const quickEst = housePrice / 200;
+            document.getElementById('quickEstimate').innerHTML = 
+                `<strong>Quick Estimate:</strong> ${formatCurrency(quickEst)}<br>` +
+                `<small>(Actual: ${formatCurrency(monthlyPayment)})</small>`;
+
+            const recommendedIncome = monthlyPayment / 0.4;
+            document.getElementById('dsrInfo').innerHTML = 
+                `<strong>Recommended Monthly Income:</strong><br>` +
+                `${formatCurrency(recommendedIncome)} (at 40% DSR)`;
+
+            generateComparisonTable(loanAmount, annualRate);
+
+            // Store loan data
+            assessmentData.loan = {
+                housePrice, downPaymentPercent, downPaymentAmount, loanAmount,
+                annualRate, years, monthlyPayment, totalPayment, totalInterest
+            };
+        }
+
+        function generateComparisonTable(loanAmount, annualRate) {
+            const tenures = [10, 15, 20, 25, 30, 35];
+            const tbody = document.getElementById('comparisonBody');
+            tbody.innerHTML = '';
+
+            tenures.forEach(years => {
+                const monthly = calculateMonthlyPayment(loanAmount, annualRate, years);
+                const total = monthly * years * 12;
+                const interest = total - loanAmount;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${years} years</strong></td>
+                    <td>${formatCurrency(monthly)}</td>
+                    <td>${formatCurrency(total)}</td>
+                    <td>${formatCurrency(interest)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // CRR Calculation Functions
+        function calculateDSRScore(dsr) {
+            if (dsr < 33) return 6;
+            if (dsr < 40) return 5;
+            if (dsr < 50) return 4;
+            if (dsr < 67) return 3;
+            if (dsr < 100) return 2;
+            return 1;
+        }
+
+        function calculateFRScore(ratio) {
+            if (ratio >= 60) return 7;
+            if (ratio >= 50) return 6;
+            if (ratio >= 40) return 5;
+            if (ratio >= 30) return 4;
+            if (ratio >= 20) return 3;
+            if (ratio >= 10) return 2;
+            if (ratio >= 5) return 1;
+            return 0;
+        }
+
+        function calculateCCUtilizationScore(rate) {
+            if (rate < 20) return 8;
+            if (rate < 30) return 7;
+            if (rate < 40) return 6;
+            if (rate < 50) return 5;
+            if (rate < 60) return 4;
+            if (rate < 70) return 3;
+            if (rate < 80) return 2;
+            return 1;
+        }
+
+        function calculateMarginScore(ltv, securityType) {
+            let category = parseInt(securityType);
+            
+            if (category === 6) {
+                if (ltv <= 75) return 6;
+                if (ltv <= 80) return 5;
+                if (ltv <= 85) return 4;
+                if (ltv <= 90) return 3;
+                if (ltv <= 95) return 2;
+                return 1;
+            } else if (category === 5) {
+                if (ltv <= 70) return 6;
+                if (ltv <= 75) return 5;
+                if (ltv <= 80) return 4;
+                if (ltv <= 85) return 3;
+                if (ltv <= 90) return 2;
+                return 1;
+            } else if (category === 4) {
+                if (ltv <= 65) return 6;
+                if (ltv <= 70) return 5;
+                if (ltv <= 75) return 4;
+                if (ltv <= 80) return 3;
+                if (ltv <= 85) return 2;
+                return 1;
+            } else if (category === 3) {
+                if (ltv <= 55) return 6;
+                if (ltv <= 60) return 5;
+                if (ltv <= 65) return 4;
+                if (ltv <= 70) return 3;
+                if (ltv <= 75) return 2;
+                return 1;
+            } else if (category === 2) {
+                if (ltv <= 45) return 6;
+                if (ltv <= 50) return 5;
+                if (ltv <= 55) return 4;
+                if (ltv <= 60) return 3;
+                if (ltv <= 65) return 2;
+                return 1;
+            } else if (category === 1) {
+                if (ltv <= 40) return 6;
+                if (ltv <= 45) return 5;
+                if (ltv <= 50) return 4;
+                if (ltv <= 55) return 3;
+                if (ltv <= 60) return 2;
+                return 1;
+            }
+            return 0;
+        }
+
+        function getGrade(percentage) {
+            if (percentage > 85) return 'a';
+            if (percentage >= 76) return 'b';
+            if (percentage >= 66) return 'c';
+            if (percentage >= 61) return 'd';
+            if (percentage >= 56) return 'e';
+            if (percentage >= 51) return 'f';
+            if (percentage >= 41) return 'g';
+            return 'h';
+        }
+
+        function getOverallGrade(percentage) {
+            if (percentage > 85) return 'AA';
+            if (percentage >= 76) return 'A';
+            if (percentage >= 66) return 'BB';
+            if (percentage >= 61) return 'B';
+            if (percentage >= 56) return 'CC';
+            if (percentage >= 51) return 'C';
+            if (percentage >= 41) return 'D';
+            return 'E';
+        }
+
+        function calculateCRR() {
+            // Section 1
+            const netIncome = parseFloat(document.getElementById('netIncome').value) || 0;
+            const existingCommitments = parseFloat(document.getElementById('existingCommitments').value) || 0;
+            const newLoanPayment = parseFloat(document.getElementById('newLoanPayment').value) || 0;
+            
+            const totalCommitments = existingCommitments + newLoanPayment;
+            const dsr = netIncome > 0 ? (totalCommitments / netIncome) * 100 : 0;
+            document.getElementById('dsrDisplay').textContent = dsr.toFixed(2) + '%';
+            
+            const dsrScore = calculateDSRScore(dsr);
+            const score11 = dsrScore * 50;
+            
+            const annualIncomePoints = parseInt(document.getElementById('annualIncome').value);
+            const score12 = annualIncomePoints * 15;
+            
+            const incomeTypePoints = parseInt(document.getElementById('incomeType').value);
+            const score13 = incomeTypePoints * 10;
+            
+            const jobNaturePoints = parseInt(document.getElementById('jobNature').value);
+            const score14 = jobNaturePoints * 5;
+            
+            const employmentYearsPoints = parseInt(document.getElementById('employmentYears').value);
+            const score15 = employmentYearsPoints * 5;
+            
+            const financialResources = parseFloat(document.getElementById('financialResources').value) || 0;
+            const loanAmountText = document.getElementById('loanAmount').textContent;
+            const loanAmountValue = parseFloat(loanAmountText.replace(/[^\d.]/g, ''));
+            const frRatio = loanAmountValue > 0 ? (financialResources / loanAmountValue) * 100 : 0;
+            document.getElementById('frRatio').textContent = frRatio.toFixed(2) + '%';
+            const frScore = calculateFRScore(frRatio);
+            const score16 = frScore * 10;
+            
+            const subtotal1 = score11 + score12 + score13 + score14 + score15 + score16;
+            const section1Percent = (subtotal1 / 570) * 100;
+            const grade1 = getGrade(section1Percent);
+            
+            // Section 2
+            const conductYearsPoints = parseInt(document.getElementById('conductYears').value);
+            const score21 = conductYearsPoints * 30;
+            
+            const relatedConductPoints = parseInt(document.getElementById('relatedConduct').value);
+            const score22 = relatedConductPoints * 20;
+            
+            const ccBalance = parseFloat(document.getElementById('ccBalance').value) || 0;
+            const grossIncome = parseFloat(document.getElementById('grossIncome').value) || 0;
+            const ccUtilization = grossIncome > 0 ? (ccBalance / grossIncome) * 100 : 0;
+            document.getElementById('ccUtilization').textContent = ccUtilization.toFixed(2) + '%';
+            const ccScore = calculateCCUtilizationScore(ccUtilization);
+            const score23 = ccScore * 5;
+            
+            const personalLoanPoints = parseInt(document.getElementById('personalLoan').value);
+            const score24 = personalLoanPoints * 5;
+            
+            const agePoints = parseInt(document.getElementById('age').value);
+            const score25 = agePoints * 10;
+            
+            const subtotal2 = score21 + score22 + score23 + score24 + score25;
+            const section2Percent = (subtotal2 / 420) * 100;
+            const grade2 = getGrade(section2Percent);
+            
+            // Section 3
+            const securityTypePoints = parseInt(document.getElementById('securityType').value);
+            const score32 = securityTypePoints * 20;
+            
+            const ltvRatio = parseFloat(document.getElementById('ltvRatio').value);
+            const marginScore = calculateMarginScore(ltvRatio, securityTypePoints);
+            const score33 = marginScore * 20;
+            
+            const subtotal3 = score32 + score33;
+            const section3Percent = (subtotal3 / 240) * 100;
+            const grade3 = getGrade(section3Percent);
+            
+            // Overall
+            const totalScore = subtotal1 + subtotal2 + subtotal3;
+            const totalScorePercent = (totalScore / 1230) * 100;
+            const overallGrade = getOverallGrade(totalScorePercent);
+            
+            // Update Display
+            document.getElementById('subtotal1').textContent = subtotal1 + ' / 570';
+            document.getElementById('section1Percent').textContent = section1Percent.toFixed(2) + '%';
+            document.getElementById('grade1').textContent = grade1.toUpperCase();
+            
+            document.getElementById('subtotal2').textContent = subtotal2 + ' / 420';
+            document.getElementById('section2Percent').textContent = section2Percent.toFixed(2) + '%';
+            document.getElementById('grade2').textContent = grade2.toUpperCase();
+            
+            document.getElementById('subtotal3').textContent = subtotal3 + ' / 240';
+            document.getElementById('section3Percent').textContent = section3Percent.toFixed(2) + '%';
+            document.getElementById('grade3').textContent = grade3.toUpperCase();
+            
+            document.getElementById('totalScorePercent').textContent = totalScorePercent.toFixed(2) + '%';
+            document.getElementById('crrGrade').textContent = 'Grade: ' + overallGrade;
+            
+            const gradeDescriptions = {
+                'AA': '🌟 Excellent! Very high approval probability',
+                'A': '✨ Very Good! High approval chance',
+                'BB': '👍 Good! Strong approval probability',
+                'B': '✓ Satisfactory. Moderate approval',
+                'CC': '⚠️ Fair. May require improvements',
+                'C': '⚡ Below Average. Improvements needed',
+                'D': '❌ Poor. Low approval probability',
+                'E': '🚫 Very Poor. Approval unlikely'
+            };
+            document.getElementById('gradeDescription').textContent = gradeDescriptions[overallGrade];
+            document.getElementById('ratingSummary').className = 'rating-summary ' + overallGrade;
+            
+            document.getElementById('scoreBreakdown').style.display = 'block';
+
+            // Store CRR data
+            assessmentData.crr = {
+                dsr, dsrScore, netIncome, existingCommitments, newLoanPayment,
+                subtotal1, subtotal2, subtotal3, totalScore, totalScorePercent,
+                section1Percent, section2Percent, section3Percent,
+                grade1, grade2, grade3, overallGrade,
+                frRatio, ccUtilization
+            };
+        }
+
+        // PDF Generation Function
+        async function generatePDFReport() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Get applicant data
+            const applicantName = document.getElementById('applicantName').value || 'N/A';
+            const applicantIC = document.getElementById('applicantIC').value || 'N/A';
+            const applicantEmail = document.getElementById('applicantEmail').value || 'N/A';
+            const applicantPhone = document.getElementById('applicantPhone').value || 'N/A';
+            const employer = document.getElementById('employer').value || 'N/A';
+            const occupation = document.getElementById('occupation').value || 'N/A';
+            
+            let yPos = 20;
+            
+            // Header
+            doc.setFillColor(102, 126, 234);
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(22);
+            doc.setFont(undefined, 'bold');
+            doc.text('LOAN AFFORDABILITY ASSESSMENT REPORT', 105, 20, { align: 'center' });
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'normal');
+            doc.text('Credit Risk Rating & Loan Recommendation', 105, 30, { align: 'center' });
+            
+            yPos = 50;
+            doc.setTextColor(0, 0, 0);
+            
+            // Section 1: Applicant Information
+            doc.setFontSize(16);
+            doc.setFont(undefined, 'bold');
+            doc.text('1. APPLICANT INFORMATION', 20, yPos);
+            yPos += 10;
+            
+            doc.setFontSize(11);
+            doc.setFont(undefined, 'normal');
+            doc.text(`Name: ${applicantName}`, 20, yPos);
+            yPos += 7;
+            doc.text(`IC/Passport: ${applicantIC}`, 20, yPos);
+            yPos += 7;
+            doc.text(`Email: ${applicantEmail}`, 20, yPos);
+            yPos += 7;
+            doc.text(`Phone: ${applicantPhone}`, 20, yPos);
+            yPos += 7;
+            doc.text(`Employer: ${employer}`, 20, yPos);
+            yPos += 7;
+            doc.text(`Occupation: ${occupation}`, 20, yPos);
+            yPos += 7;
+            doc.text(`Report Date: ${new Date().toLocaleDateString('en-MY')}`, 20, yPos);
+            yPos += 12;
+            
+            // Section 2: Loan Details
+            doc.setFontSize(16);
+            doc.setFont(undefined, 'bold');
+            doc.text('2. LOAN CALCULATION SUMMARY', 20, yPos);
+            yPos += 10;
+            
+            if (assessmentData.loan) {
+                const loan = assessmentData.loan;
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                doc.text(`Property Price: RM ${loan.housePrice.toLocaleString()}`, 20, yPos);
+                yPos += 7;
+                doc.text(`Down Payment: ${loan.downPaymentPercent}% (RM ${loan.downPaymentAmount.toLocaleString()})`, 20, yPos);
+                yPos += 7;
+                doc.text(`Loan Amount: RM ${loan.loanAmount.toLocaleString()}`, 20, yPos);
+                yPos += 7;
+                doc.text(`Interest Rate: ${loan.annualRate}% p.a.`, 20, yPos);
+                yPos += 7;
+                doc.text(`Loan Tenure: ${loan.years} years`, 20, yPos);
+                yPos += 10;
+                
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text(`Monthly Payment: RM ${loan.monthlyPayment.toFixed(2).toLocaleString()}`, 20, yPos);
+                yPos += 7;
+                doc.setFont(undefined, 'normal');
+                doc.text(`Total Payment: RM ${loan.totalPayment.toFixed(2).toLocaleString()}`, 20, yPos);
+                yPos += 7;
+                doc.text(`Total Interest: RM ${loan.totalInterest.toFixed(2).toLocaleString()}`, 20, yPos);
+                yPos += 12;
+            }
+            
+            // Check if we need a new page
+            if (yPos > 250) {
+                doc.addPage();
+                yPos = 20;
+            }
+            
+            // Section 3: CRR Assessment
+            doc.setFontSize(16);
+            doc.setFont(undefined, 'bold');
+            doc.text('3. CREDIT RISK RATING (CRR) ASSESSMENT', 20, yPos);
+            yPos += 10;
+            
+            if (assessmentData.crr) {
+                const crr = assessmentData.crr;
+                
+                // Overall Score Box
+                doc.setFillColor(240, 240, 240);
+                doc.rect(20, yPos, 170, 35, 'F');
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.text('OVERALL CRR SCORE', 105, yPos + 10, { align: 'center' });
+                doc.setFontSize(24);
+                doc.text(`${crr.totalScorePercent.toFixed(2)}%`, 105, yPos + 22, { align: 'center' });
+                doc.setFontSize(16);
+                doc.text(`Grade: ${crr.overallGrade}`, 105, yPos + 32, { align: 'center' });
+                yPos += 45;
+                
+                // Section Breakdown
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text('Score Breakdown by Section:', 20, yPos);
+                yPos += 10;
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                doc.text(`Section 1 - Repayment Capacity (R): ${crr.subtotal1}/570 pts (${crr.section1Percent.toFixed(1)}%) - Grade: ${crr.grade1.toUpperCase()}`, 20, yPos);
+                yPos += 7;
+                doc.text(`Section 2 - Behavior/Track Record (B): ${crr.subtotal2}/420 pts (${crr.section2Percent.toFixed(1)}%) - Grade: ${crr.grade2.toUpperCase()}`, 20, yPos);
+                yPos += 7;
+                doc.text(`Section 3 - Security/Collateral (S): ${crr.subtotal3}/240 pts (${crr.section3Percent.toFixed(1)}%) - Grade: ${crr.grade3.toUpperCase()}`, 20, yPos);
+                yPos += 12;
+                
+                // Key Metrics
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text('Key Financial Metrics:', 20, yPos);
+                yPos += 10;
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                doc.text(`Debt Service Ratio (DSR): ${crr.dsr.toFixed(2)}%`, 20, yPos);
+                yPos += 7;
+                doc.text(`Monthly Net Income: RM ${crr.netIncome.toLocaleString()}`, 20, yPos);
+                yPos += 7;
+                doc.text(`Existing Commitments: RM ${crr.existingCommitments.toLocaleString()}`, 20, yPos);
+                yPos += 7;
+                doc.text(`New Loan Payment: RM ${crr.newLoanPayment.toLocaleString()}`, 20, yPos);
+                yPos += 7;
+                doc.text(`Financial Resources Ratio: ${crr.frRatio.toFixed(2)}%`, 20, yPos);
+                yPos += 7;
+                doc.text(`Credit Card Utilization: ${crr.ccUtilization.toFixed(2)}%`, 20, yPos);
+                yPos += 12;
+            }
+            
+            // New page for recommendation
+            doc.addPage();
+            yPos = 20;
+            
+            // Section 4: Recommendation
+            doc.setFontSize(16);
+            doc.setFont(undefined, 'bold');
+            doc.text('4. LOAN APPROVAL RECOMMENDATION', 20, yPos);
+            yPos += 10;
+            
+            if (assessmentData.crr) {
+                const crr = assessmentData.crr;
+                let recommendation = '';
+                let approvalProb = '';
+                
+                if (crr.overallGrade === 'AA' || crr.overallGrade === 'A') {
+                    recommendation = 'HIGHLY RECOMMENDED FOR APPROVAL';
+                    approvalProb = 'Very High (85-95%)';
+                } else if (crr.overallGrade === 'BB' || crr.overallGrade === 'B') {
+                    recommendation = 'RECOMMENDED FOR APPROVAL';
+                    approvalProb = 'High (70-85%)';
+                } else if (crr.overallGrade === 'CC' || crr.overallGrade === 'C') {
+                    recommendation = 'CONDITIONAL APPROVAL RECOMMENDED';
+                    approvalProb = 'Moderate (50-70%)';
+                } else {
+                    recommendation = 'NOT RECOMMENDED - IMPROVEMENTS REQUIRED';
+                    approvalProb = 'Low (Below 50%)';
+                }
+                
+                doc.setFillColor(102, 126, 234);
+                doc.rect(20, yPos, 170, 15, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(13);
+                doc.setFont(undefined, 'bold');
+                doc.text(recommendation, 105, yPos + 10, { align: 'center' });
+                yPos += 25;
+                
+                doc.setTextColor(0, 0, 0);
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                doc.text(`Approval Probability: ${approvalProb}`, 20, yPos);
+                yPos += 15;
+                
+                // Strengths and Improvements
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text('Key Observations:', 20, yPos);
+                yPos += 10;
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                
+                // Strengths
+                if (crr.section1Percent >= 70) {
+                    doc.text('✓ Strong repayment capacity and financial position', 20, yPos);
+                    yPos += 7;
+                }
+                if (crr.section2Percent >= 70) {
+                    doc.text('✓ Excellent credit behavior and track record', 20, yPos);
+                    yPos += 7;
+                }
+                if (crr.section3Percent >= 70) {
+                    doc.text('✓ Good security/collateral value', 20, yPos);
+                    yPos += 7;
+                }
+                if (crr.dsr < 40) {
+                    doc.text('✓ Healthy DSR (below 40%)', 20, yPos);
+                    yPos += 7;
+                }
+                
+                yPos += 5;
+                doc.setFont(undefined, 'bold');
+                doc.text('Areas for Improvement:', 20, yPos);
+                yPos += 10;
+                doc.setFont(undefined, 'normal');
+                
+                // Improvements
+                if (crr.dsr >= 50) {
+                    doc.text('• DSR too high - Reduce debts or increase income', 20, yPos);
+                    yPos += 7;
+                }
+                if (crr.section1Percent < 60) {
+                    doc.text('• Improve financial capacity and savings', 20, yPos);
+                    yPos += 7;
+                }
+                if (crr.section2Percent < 60) {
+                    doc.text('• Build stronger credit history and reduce personal loans', 20, yPos);
+                    yPos += 7;
+                }
+                if (crr.ccUtilization >= 50) {
+                    doc.text('• Reduce credit card utilization below 30%', 20, yPos);
+                    yPos += 7;
+                }
+                if (crr.section3Percent < 60) {
+                    doc.text('• Consider increasing down payment to improve LTV ratio', 20, yPos);
+                    yPos += 7;
+                }
+            }
+            
+            yPos += 10;
+            
+            // Footer
+            doc.setFontSize(9);
+            doc.setTextColor(128, 128, 128);
+            doc.text('This report is generated based on official Credit Risk Rating (CRR) Scoresheet for Housing Loans.', 105, 280, { align: 'center' });
+            doc.text('Report is for reference only. Final approval subject to bank\'s discretion and additional verification.', 105, 285, { align: 'center' });
+            
+            // Save PDF
+            doc.save(`Loan_Affordability_Report_${applicantName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`);
+            
+            alert('✅ PDF Report generated successfully!');
+        }
+
+        // Auto-update listeners
+        document.getElementById('netIncome').addEventListener('input', calculateCRR);
+        document.getElementById('existingCommitments').addEventListener('input', calculateCRR);
+        document.getElementById('annualIncome').addEventListener('change', calculateCRR);
+        document.getElementById('incomeType').addEventListener('change', calculateCRR);
+        document.getElementById('jobNature').addEventListener('change', calculateCRR);
+        document.getElementById('employmentYears').addEventListener('change', calculateCRR);
+        document.getElementById('financialResources').addEventListener('input', calculateCRR);
+        document.getElementById('conductYears').addEventListener('change', calculateCRR);
+        document.getElementById('relatedConduct').addEventListener('change', calculateCRR);
+        document.getElementById('ccBalance').addEventListener('input', calculateCRR);
+        document.getElementById('grossIncome').addEventListener('input', calculateCRR);
+        document.getElementById('personalLoan').addEventListener('change', calculateCRR);
+        document.getElementById('age').addEventListener('change', calculateCRR);
+        document.getElementById('securityType').addEventListener('change', calculateCRR);
+
+        document.getElementById('housePrice').addEventListener('input', calculateLoan);
+        document.getElementById('downPayment').addEventListener('input', calculateLoan);
+        document.getElementById('interestRate').addEventListener('input', calculateLoan);
+        document.getElementById('loanTenure').addEventListener('input', calculateLoan);
+
+        // Initialize
+        window.onload = function() {
+            calculateLoan();
+        };
+    </script>
+</body>
+</html>
